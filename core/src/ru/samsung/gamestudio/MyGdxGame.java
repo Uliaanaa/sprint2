@@ -4,9 +4,11 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
+import ru.samsung.gamestudio.components.GameData;
 import ru.samsung.gamestudio.screens.ScreenGame;
 import ru.samsung.gamestudio.screens.ScreenMenu;
 import ru.samsung.gamestudio.screens.ScreenRestart;
+import ru.samsung.gamestudio.components.MusicManager;
 
 public class MyGdxGame extends Game {
 
@@ -19,6 +21,9 @@ public class MyGdxGame extends Game {
     public ScreenGame screenGame;
     public ScreenMenu screenMenu;
     public ScreenRestart screenRestart;
+    public MusicManager musicManager;
+
+    public GameData gameData;
 
     @Override
     public void create() {
@@ -26,9 +31,11 @@ public class MyGdxGame extends Game {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, SCR_WIDTH, SCR_HEIGHT);
 
+        gameData = new GameData();
         screenGame = new ScreenGame(this);
         screenMenu = new ScreenMenu(this);
         screenRestart = new ScreenRestart(this);
+        musicManager = new MusicManager();
 
         setScreen(screenMenu);
     }

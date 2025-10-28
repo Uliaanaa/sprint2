@@ -8,10 +8,16 @@ public class PointCounter {
 
     int x, y;
     BitmapFont font;
+    String prefix;
 
     public PointCounter(int x, int y) {
+        this(x, y, "Score: ");
+    }
+
+    public PointCounter(int x, int y, String prefix) {
         this.x = x;
         this.y = y;
+        this.prefix = prefix;
 
         font = new BitmapFont();
         font.getData().setScale(5f);
@@ -19,11 +25,10 @@ public class PointCounter {
     }
 
     public void draw(Batch batch, int countOfPoints) {
-        font.draw(batch, "Score: " + countOfPoints, x, y);
+        font.draw(batch, prefix + countOfPoints, x, y);
     }
 
     public void dispose() {
         font.dispose();
     }
-
 }

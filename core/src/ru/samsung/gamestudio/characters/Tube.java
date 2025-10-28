@@ -20,23 +20,45 @@ public class Tube {
 
     boolean isPointReceived;
 
-    int speed = 10;
+    public int speed = 6;
     final int width = 200;
     final int height = 700;
-    int gapHeight = 400;
-    int padding = 100;
+    int gapHeight = 500;
+    int padding = 150;
 
     public Tube(int tubeCount, int tubeIdx) {
         random = new Random();
+        int[] safePositions = {300, 360, 420};
+        gapY = safePositions[random.nextInt(safePositions.length)];
 
-        gapY = gapHeight / 2 + padding + random.nextInt(SCR_HEIGHT - 2 * (padding + gapHeight / 2));
-        distanceBetweenTubes = (SCR_WIDTH + width) / (tubeCount - 1);
-        x = distanceBetweenTubes * tubeIdx + SCR_WIDTH;
+        distanceBetweenTubes = (SCR_WIDTH + width) / tubeCount;
+        x = SCR_WIDTH + tubeIdx * distanceBetweenTubes;
+
 
         textureUpperTube = new Texture("tubes/tube_flipped.png");
         textureDownTube = new Texture("tubes/tube.png");
 
         isPointReceived = false;
+    }
+
+    public void decreaseGap(int points) {
+        if (points > 50) {
+            gapHeight = 450;
+        } else if (points > 100) {
+            gapHeight = 400;
+        }
+    }
+
+    public int getGapY() {
+        return gapY;
+    }
+
+    public int getGapHeight() {
+        return gapHeight;
+    }
+
+    public void setSpeed(int speed) {
+        this.speed = speed;
     }
 
     public void draw(Batch batch) {
@@ -48,18 +70,32 @@ public class Tube {
         x -= speed;
         if (x < -width) {
             isPointReceived = false;
-            x = SCR_WIDTH + distanceBetweenTubes;
-            gapY = gapHeight / 2 + padding + random.nextInt(SCR_HEIGHT - 2 * (padding + gapHeight / 2));
+            x += distanceBetweenTubes * 3;
+
+            int[] safePositions = {300, 360, 420};
+            gapY = safePositions[random.nextInt(safePositions.length)];
         }
     }
 
     public boolean isHit(Bird bird) {
+        if (bird.hasShield()) {
+            return false;
+        }
+        float collisionReduction = 0.3f;
 
-        // down tube collision
-        if (bird.y <= gapY - gapHeight / 2 && bird.x + bird.width >= x && bird.x <= x + width)
+        float reducedBirdWidth = bird.width * (1 - collisionReduction);
+        float reducedBirdHeight = bird.height * (1 - collisionReduction);
+        float reducedBirdX = bird.x + (bird.width - reducedBirdWidth) / 2;
+        float reducedBirdY = bird.y + (bird.height - reducedBirdHeight) / 2;
+
+        if (reducedBirdY <= gapY - gapHeight / 2 &&
+                reducedBirdX + reducedBirdWidth >= x &&
+                reducedBirdX <= x + width)
             return true;
-        // upper tube collision
-        if (bird.y + bird.height >= gapY + gapHeight / 2 && bird.x + bird.width >= x && bird.x <= x + width)
+
+        if (reducedBirdY + reducedBirdHeight >= gapY + gapHeight / 2 &&
+                reducedBirdX + reducedBirdWidth >= x &&
+                reducedBirdX <= x + width)
             return true;
 
         return false;
